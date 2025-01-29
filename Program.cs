@@ -1,7 +1,9 @@
 var builder = WebApplication.CreateBuilder(args);
 
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSurreal(builder.Configuration.GetConnectionString("SurrealDB")!);
 
 var app = builder.Build();
 

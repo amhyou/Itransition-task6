@@ -1,3 +1,9 @@
-@model string
+@model task6.Models.TextElement
 
-<div id="item-@Model" class="editable-text draggable-text" contenteditable="true">Editable Text</div>
+
+<div id="@Model.ItemId" class="editable-text draggable-text" contenteditable="true"
+    style="position: absolute; left: @(@Model.X)px; top: @(@Model.Y)px;">@Model.Text</div>
+
+<script>
+    $('#@Model.ItemId').draggable();
+</script>

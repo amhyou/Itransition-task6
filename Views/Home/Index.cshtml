@@ -1,4 +1,6 @@
-﻿<div class="container-fluid">
+﻿@model IEnumerable<task6.Models.TextElement>
+
+<div class="container-fluid">
     <div class="row">
         <!-- Left Pane: List of slides -->
         <div class="col-2 p-3 bg-light side-pane">
@@ -26,8 +28,10 @@
 
             <!-- Editable Slide Area -->
             <div class="slide" id="slide1">
-                <!-- Draggable Text will be placed here -->
-
+                @foreach (var element in Model)
+                {
+                    @await Html.PartialAsync("_Text", element)
+                }
             </div>
         </div>
 
@@ -47,11 +51,7 @@
 
 
 <script>
-    // Make the text draggable
-    // $('#newTextBtn').click(function ()
-    //    let newText = $('<div id="draggable-text" class="editable-text" contenteditable="true">Editable Text</div>');
-    //    newText.appendTo('#slide1');
-    //});
+
     $('#newTextBtn').click(function () {
         $.ajax({
             url: '@Url.Action("AddText")',
@@ -62,7 +62,7 @@
                 // Extract the ID from the added HTML
                 var newId = $(data).attr('id');
                 console.log(newId);
-                $('#' + newId).draggable();
+
             },
             error: function (error) {
                 console.error('Error adding text:', error);
@@ -85,6 +85,29 @@
         let currentSize = $('.editable-text').css('font-size');
         let newSize = (parseInt(currentSize) + 2) + 'px';
         $('.editable-text').css('font-size', newSize);
+    });
+
+    $(document).on("dragstop", ".draggable-text", function (event, ui) {
+        var elementId = $(this).attr("id");
+        var newX = $(this).position().left;
+        var newY = $(this).position().top;
+        console.log("New X:", newX, "New Y:", newY);
+
+        $.ajax({
+            url: '@Url.Action("UpdatePosition")',
+            type: 'POST',
+            data: {
+                id: elementId,
+                x: newX,
+                y: newY
+            },
+            success: function (response) {
+                console.log("Position updated successfully:", response);
+            },
+            error: function (error) {
+                console.error("Error updating position:", error);
+            }
+        });
     });
 </script>
 
