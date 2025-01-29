@@ -18,9 +18,14 @@ public class HomeController : Controller
         return View();
     }
 
-    public IActionResult Privacy()
+    [HttpPost]
+    public IActionResult AddText()
     {
-        return View();
+        // Generate a unique ID for the new text element
+        string uniqueId = Guid.NewGuid().ToString();
+
+        // Pass the ID to the partial view
+        return PartialView("_Text", uniqueId);
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

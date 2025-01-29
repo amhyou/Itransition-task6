@@ -1,3 +1,121 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿<div class="container-fluid">
+    <div class="row">
+        <!-- Left Pane: List of slides -->
+        <div class="col-2 p-3 bg-light side-pane">
+            <h4>Slides</h4>
+            <ul class="list-group">
+                <li class="list-group-item">Slide 1</li>
+                <li class="list-group-item">Slide 2</li>
+                <li class="list-group-item">Slide 3</li>
+            </ul>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="col-8">
+            <!-- Top Pane: Text formatting and new text button -->
+            <div class="d-flex justify-content-between align-items-center p-3 bg-dark text-white">
+                <div>
+                    <button class="btn btn-light" id="newTextBtn">Create Text</button>
+                </div>
+                <div>
+                    <button class="btn btn-light" id="boldBtn"><b>B</b></button>
+                    <button class="btn btn-light" id="italicBtn"><i>I</i></button>
+                    <button class="btn btn-light" id="fontSizeBtn">A+</button>
+                </div>
+            </div>
+
+            <!-- Editable Slide Area -->
+            <div class="slide" id="slide1">
+                <!-- Draggable Text will be placed here -->
+
+            </div>
+        </div>
+
+        <!-- Right Pane: Connected Users -->
+        <div class="col-2 p-3 bg-light side-pane">
+            <h4>Connected Users</h4>
+            <ul class="list-group">
+                <li class="list-group-item">User 1</li>
+                <li class="list-group-item">User 2</li>
+                <li class="list-group-item">User 3</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+    // Make the text draggable
+    // $('#newTextBtn').click(function ()
+    //    let newText = $('<div id="draggable-text" class="editable-text" contenteditable="true">Editable Text</div>');
+    //    newText.appendTo('#slide1');
+    //});
+    $('#newTextBtn').click(function () {
+        $.ajax({
+            url: '@Url.Action("AddText")',
+            type: 'POST',
+            success: function (data) {
+                // Append the partial view to the slide
+                $('#slide1').append(data);
+                // Extract the ID from the added HTML
+                var newId = $(data).attr('id');
+                console.log(newId);
+                $('#' + newId).draggable();
+            },
+            error: function (error) {
+                console.error('Error adding text:', error);
+            }
+        });
+    });
+
+    // Bold button functionality
+    $('#boldBtn').click(function () {
+        document.execCommand('bold');
+    });
+
+    // Italic button functionality
+    $('#italicBtn').click(function () {
+        document.execCommand('italic');
+    });
+
+    // Font size button functionality
+    $('#fontSizeBtn').click(function () {
+        let currentSize = $('.editable-text').css('font-size');
+        let newSize = (parseInt(currentSize) + 2) + 'px';
+        $('.editable-text').css('font-size', newSize);
+    });
+</script>
+
+<style>
+    .draggable-text {
+        border: 1px solid #ccc;
+        padding: 10px;
+        cursor: move;
+        position: absolute;
+        z-index: 100;
+        background: white;
+        width: 200px;
+    }
+
+    .editable-text {
+        border: none;
+        outline: none;
+        font-size: 16px;
+    }
+
+    .slide {
+        position: relative;
+        width: 100%;
+        height: 80vh;
+        background-color: #f4f4f4;
+        border: 1px solid #ddd;
+        margin-top: 10px;
+    }
+
+    .side-pane {
+        height: 91vh;
+        overflow-y: auto;
+    }
+</style>
