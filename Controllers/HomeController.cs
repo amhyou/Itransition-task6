@@ -16,40 +16,23 @@ public class HomeController : Controller
         _client = client;
     }
 
-    public async Task<IActionResult> Index()
+    public IActionResult Index()
     {
-        IEnumerable<TextElement> elements = await _client.Select<TextElement>("test_table");
-        return View(elements);
+        return View();
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddText()
+    public IActionResult SetPseudo(string pseudo)
     {
-
-        var element = new TextElement
+        if (string.IsNullOrWhiteSpace(pseudo) || pseudo.Contains('@'))
         {
-            X = 200,
-            Y = 300,
-            Text = "hello"
-        };
+            ViewBag.ErrorMessage = "Pseudo should have only lowercase english letters";
+            return View("Index");
+        }
 
-        var elm = await _client.Create("test_table", element);
-        var recordId = elm.Id?.DeserializeId<string>();
-        elm.ItemId = recordId;
-        await _client.Update(elm);
-        Console.WriteLine(recordId);
-        return PartialView("_Text", elm);
-    }
+        Response.Cookies.Append("user", pseudo);
 
-    [HttpPost]
-    public async Task<IActionResult> UpdatePosition(string id, float x, float y)
-    {
-        var elm = await _client.Select<TextElement>(("test_table", id));
-        elm!.X = x;
-        elm!.Y = y;
-        await _client.Update(elm);
-        Console.WriteLine($"Element {id} moved to X: {x}, Y: {y}");
-        return Json(new { success = true });
+        return RedirectToAction("List", "Presentation");
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

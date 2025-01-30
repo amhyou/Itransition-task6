@@ -1,0 +1,139 @@
+﻿@model task6.Models.Presentation
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Left Pane: List of slides -->
+        @* <div class="col-2 p-3 bg-light side-pane">
+            @await Html.PartialAsync("_Slide")
+        </div> *@
+        @await Html.PartialAsync("_Slide")
+
+        <!-- Main Content Area -->
+        <div class="col-8">
+            <!-- Top Pane: Text formatting and new text button -->
+            <div class="d-flex justify-content-between align-items-center p-3 bg-dark text-white">
+                <div>
+                    <button class="btn btn-light" id="newTextBtn">Create Text</button>
+                </div>
+                <div>
+                    <button class="btn btn-light" id="boldBtn"><b>B</b></button>
+                    <button class="btn btn-light" id="italicBtn"><i>I</i></button>
+                    <button class="btn btn-light" id="fontSizeBtn">A+</button>
+                </div>
+            </div>
+
+            <!-- Editable Slide Area -->
+            <div class="slide" id="slide">
+                @foreach (var element in Model.TextElements)
+                {
+                    @await Html.PartialAsync("_Text", element)
+                }
+            </div>
+        </div>
+
+        <!-- Right Pane: Connected Users -->
+        <div class="col-2 p-3 bg-light side-pane">
+            <h4>Connected Users</h4>
+            <ul class="list-group">
+                <li class="list-group-item">User 1</li>
+                <li class="list-group-item">User 2</li>
+                <li class="list-group-item">User 3</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+
+    $('#newTextBtn').click(function () {
+        var presentationId = '@ViewContext.RouteData.Values["id"]';
+        $.ajax({
+            url: '@Url.Action("AddText")',
+            type: 'POST',
+            data: { id: presentationId, slide: 1 },
+            success: function (data) {
+                $('#slide').append(data);
+            },
+            error: function (error) {
+                console.error('Error adding text:', error);
+            }
+        });
+    });
+
+    // Bold button functionality
+    $('#boldBtn').click(function () {
+        document.execCommand('bold');
+    });
+
+    // Italic button functionality
+    $('#italicBtn').click(function () {
+        document.execCommand('italic');
+    });
+
+    // Font size button functionality
+    $('#fontSizeBtn').click(function () {
+        let currentSize = $('.editable-text').css('font-size');
+        let newSize = (parseInt(currentSize) + 2) + 'px';
+        $('.editable-text').css('font-size', newSize);
+    });
+
+    $(document).on("dragstop", ".draggable-text", function (event, ui) {
+        var presentationId = '@ViewContext.RouteData.Values["id"]';
+        var elementId = $(this).attr("id");
+        var newX = $(this).position().left;
+        var newY = $(this).position().top;
+        console.log("New X:", newX, "New Y:", newY);
+
+        $.ajax({
+            url: '@Url.Action("UpdatePosition")',
+            type: 'POST',
+            data: {
+                id: presentationId,
+                TId: elementId,
+                x: newX,
+                y: newY
+            },
+            success: function (response) {
+                console.log("Position updated successfully:", response);
+            },
+            error: function (error) {
+                console.error("Error updating position:", error);
+            }
+        });
+    });
+</script>
+
+<style>
+    .draggable-text {
+        border: 1px solid #ccc;
+        padding: 10px;
+        cursor: move;
+        position: absolute;
+        z-index: 100;
+        background: white;
+        width: 200px;
+    }
+
+    .editable-text {
+        border: none;
+        outline: none;
+        font-size: 16px;
+    }
+
+    .slide {
+        position: relative;
+        width: 100%;
+        height: 80vh;
+        background-color: #f4f4f4;
+        border: 1px solid #ddd;
+        margin-top: 10px;
+    }
+
+    .side-pane {
+        height: 91vh;
+        overflow-y: auto;
+    }
+</style>
