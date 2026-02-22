@@ -47,13 +47,12 @@
 
 
 <script>
-
     $('#newTextBtn').click(function () {
         var presentationId = '@ViewContext.RouteData.Values["id"]';
         $.ajax({
             url: '@Url.Action("AddText")',
             type: 'POST',
-            data: { id: presentationId, slide: 1 },
+            data: { id: presentationId },
             success: function (data) {
                 $('#slide').append(data);
             },

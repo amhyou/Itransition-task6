@@ -31,6 +31,7 @@ public class HomeController : Controller
         }
 
         Response.Cookies.Append("user", pseudo);
+        Response.Cookies.Append("slide", "1");
 
         return RedirectToAction("List", "Presentation");
     }

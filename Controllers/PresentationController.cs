@@ -46,18 +46,21 @@ public class PresentationController : Controller
 
     public async Task<IActionResult> Detail(string id)
     {
+        Request.Cookies.TryGetValue("slide", out string? currentSlide);
         var pres = await _client.Select<Presentation>(("pres", id));
+        pres.TextElements = pres.TextElements.Where(p => p.Slide.ToString() == currentSlide).ToList();
         return View(pres);
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddText(string id, int slide)
+    public async Task<IActionResult> AddText(string id)
     {
+        Request.Cookies.TryGetValue("slide", out var slide);
         var presentation = await _client.Select<Presentation>(("pres", id));
 
         var textElement = new TextElement
         {
-            Slide = slide,
+            Slide = int.Parse(slide!),
             X = 200,
             Y = 300,
             Text = "hello"
@@ -100,6 +103,13 @@ public class PresentationController : Controller
         var presentation = await _client.Select<Presentation>(("pres", id));
         presentation!.slides += 1;
         await _client.Update(presentation!);
+        return Json(new { success = true });
+    }
+
+    [HttpPost]
+    public IActionResult ChangeSlide(string id, string slide)
+    {
+        Response.Cookies.Append("slide", slide);
         return Json(new { success = true });
     }
 }

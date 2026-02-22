@@ -31,14 +31,26 @@
                 <tbody>
                     @foreach (var item in Model)
                     {
-                        <tr>
-                            <td>@Html.DisplayFor(modelItem => item.Title)</td>
-                            <td>@Html.DisplayFor(modelItem => item.User)</td>
-                            <td>@Html.DisplayFor(modelItem => item.CreatedAt)</td>
+
+                        <tr style="cursor:pointer;" onclick="location.href='Detail/@item.PId'" class="pres-item">
+                            <td>@item.Title</td>
+                            <td>@item.User</td>
+                            <td>@item.CreatedAt</td>
                         </tr>
+
                     }
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<style>
+    .pres-item {
+        background-color: aliceblue;
+    }
+
+    .pres-item:hover {
+        background-color: aqua;
+    }
+</style>

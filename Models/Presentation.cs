@@ -8,5 +8,5 @@ public class Presentation : Record
     public string? Title { get; set; }
     public List<TextElement> TextElements { get; set; } = new List<TextElement>();
     public DateTime CreatedAt { get; set; }
-    public int slides { get; set; } = 0;
+    public int Slides { get; set; } = 1;
 }

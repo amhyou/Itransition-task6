@@ -3,15 +3,7 @@
 <div class="col-2 p-4 bg-light border rounded shadow-sm">
     <h4 class="text-center mb-4">Slides</h4>
     <ul class="list-group list-group-flush" id="slides-list">
-        <!-- Slide List -->
-        @for (var i = 0; i < @Model.slides; i++)
-        {
-            <li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center slide-item"
-                style="cursor: pointer;">
-                <span>Slide @(@i + 1)</span>
-                <button class="btn btn-sm btn-info">View</button>
-            </li>
-        }
+
     </ul>
 
     <!-- Plus Button to Add New Slide -->
@@ -21,6 +13,15 @@
 </div>
 
 <script>
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    let currentSlide = Number(getCookie('slide'));
+    console.log(currentSlide);
+
     $('#addSlideBtn').click(function () {
         var presentationId = '@ViewContext.RouteData.Values["id"]';
         $.ajax({
@@ -29,7 +30,7 @@
             data: { id: presentationId },
             success: function (data) {
                 console.log("slide added");
-                $("#slides-list").append('<li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center slide-item"style = "cursor: pointer;" ><span>Slide @(@Model.slides + 1)</span><button class="btn btn-sm btn-info">View</button></li > ')
+                $("#slides-list").append('<li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center slide-item"style = "cursor: pointer;" ><span>Slide @(@Model.Slides + 1)</span><button class="btn btn-sm btn-info" onclick="viewSlide(@Model.Slides)">View</button></li > ')
 
             },
             error: function (error) {
@@ -37,4 +38,26 @@
             }
         });
     });
+
+    function viewSlide(i) {
+        var presentationId = '@ViewContext.RouteData.Values["id"]';
+        $.ajax({
+            url: '@Url.Action("ChangeSlide")',
+            type: 'POST',
+            data: {
+                slide: i + 1, id: presentationId
+            },
+            success: function (response) {
+                console.log("Position updated successfully:", response);
+                $("#slides-list").empty()
+                for (var i = 1; i <=@Model.Slides; i++) {
+                    $("#slides-list").append('<li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center slide-item"style = "cursor: pointer;" ><span>Slide ' + i + '</span><button class="btn btn-sm btn-info" onclick="viewSlide(' + i + ')">View</button></li > '))
+    }
+            },
+    error: function (error) {
+        console.error("Error updating position:", error);
+    }
+        });
+    }
+
 </script>
